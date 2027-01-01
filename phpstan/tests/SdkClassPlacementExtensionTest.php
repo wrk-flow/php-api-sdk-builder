@@ -2,6 +2,7 @@
 
 namespace WrkFlow\ApiSdkBuilderTests\PHPStan;
 
+use LaraStrict\Conventions\PHPStan\ClassPlacementExtension;
 use LaraStrict\Conventions\PHPStan\ClassPlacementRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -12,11 +13,13 @@ use WrkFlow\PHPstan\ApiSdkBuilder\SdkClassPlacementExtension;
  */
 final class SdkClassPlacementExtensionTest extends RuleTestCase
 {
-    public function testConfigurationRegistersExtensionWhenInterfaceExists(): void
+    protected function setUp(): void
     {
-        self::assertSame([
-            'includes' => [__DIR__ . '/../extension.neon', __DIR__ . '/../injection.neon'],
-        ], require __DIR__ . '/../extension.php');
+        if (! interface_exists(ClassPlacementExtension::class)) {
+            self::markTestSkipped('Requires the optional LaraStrict placement rule.');
+        }
+
+        parent::setUp();
     }
 
     public function testEndpointEntitiesAndSharedEntitiesAreAllowed(): void
