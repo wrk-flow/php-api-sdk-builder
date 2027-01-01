@@ -57,43 +57,25 @@ Laravel installs the middleware on its default Guzzle client. The default direct
 
 Laravel schedules `api-sdk:response-buffers:clear` hourly to clean up abandoned files.
 
-## Optional LaraStrict integration
+## PHPStan rules
 
-Class-placement rules belong to `larastrict/conventions`. This optional adapter
-extends those rules for SDK classes. Shared development tools and AI registration
-use `strictphp/conventions`.
+With the PHPStan extension installer, the SDK constructor rule loads automatically.
+It checks the argument names used by the SDK factory. Without the installer, include
+vendor/wrkflow/php-api-sdk-builder/phpstan/extension.php in your PHPStan configuration.
 
-With `phpstan/extension-installer`, the SDK placement extension loads
-automatically when the LaraStrict `ClassPlacementExtension` interface is available.
-Without that interface, the configuration returns no services. Runtime SDK use
-does not require LaraStrict.
+Name the endpoint argument `$di`. In response constructors use `$response` for the
+PSR response, `$body` for GetValue and `$container` for the SDK container factory.
+Other collaborators and ordinary inputs keep their own names.
 
-Without the extension installer, add this file after LaraStrict in your
-application's `phpstan.neon`:
+The loader detects each optional placement interface independently.
 
-```neon
-includes:
-    - vendor/larastrict/conventions/extension.neon
-    - vendor/wrkflow/php-api-sdk-builder/phpstan/extension.php
-```
+- For StrictPHP, enable extension-placement.neon and set your project namespace.
+- For LaraStrict, use its application placement rule. Compatible versions also
+  receive the SDK constructor injection settings.
 
-Entities may then stay beside their endpoint in `Endpoints/{endpoint}`, including
-`App/Orders/Sdk/Endpoints/Devices/DeviceEntity.php`. Shared Entities keep their
-`Entities` folder. The extension also supports SDK roots named `Api` or another
-name. It requires an endpoint folder and preserves the other placement rules.
-
-The adapter checks SDK constructor arguments by type and requires their factory
-names: endpoint `$di`, and response `$response`, `$body`, or `$container` when
-those arguments are accepted. `GetValue` in a response constructor is named
-`$body`; unrelated inputs and methods keep their names. Constructors may accept
-additional injected collaborators. Those
-collaborators receive naming and container-lookup checks. Endpoints and Responses
-are constructed through the SDK factory, so the adapter does not add them to the
-plain container-resolvability rule.
-
-For extension development, install a compatible `larastrict/conventions` version
-as a development dependency, then run `composer test:larastrict`. These tests
-check the SDK allowance against the actual LaraStrict placement rule.
+Both adapters allow Entity classes under Endpoints followed by an endpoint folder.
+The allowance leaves other class suffixes unchanged. Avoid enabling both placement
+rules for the same namespace. The constructor rule works without either package.
 
 ## AI conventions
 
